@@ -143,6 +143,8 @@ blocked, on an album or photo page, and together with another page from the same
 (any page, home page included) in the half hour before or after. A single isolated page does not count: that is typical of a robot
 passing by.
 
+With the Macadamia theme of Piwigo 17, it opens from the "Explore" menu, on the left.
+
 ## Exporting the Log for analysis
 
 In the **Log** tab, the **Export** menu offers two files, meant to be sent together:
@@ -154,3 +156,14 @@ In the **Log** tab, the **Export** menu offers two files, meant to be sent toget
   threshold, robots, online lists, Piwigo, PHP and plugin versions). Without it, you can see
   that an access is labelled bot but not why it was not blocked. No IPs: the whitelist only
   appears as a number of entries.
+
+## Version 4.0 (2026-12-29)
+
+- Compatible with Piwigo 16.5 and 17
+- Macadamia theme of Piwigo 17 supported (Visits widget in the "Explore" menu)
+- Security: HTTPS certificate of the geolocation services checked
+- License: GPL version 2 or later
+
+## License
+
+Copyright (C) 2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.

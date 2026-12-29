@@ -8,8 +8,27 @@ Author: Charles69
 Has Settings: webmaster
 */
 
+/*
+ * Copyright (C) 2026 Charles69
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la GNU General
+ * Public License publiée par la Free Software Foundation, en version 2 ou, à votre choix, toute
+ * version ultérieure. Il est distribué SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE.
+ */
+
 // Versions
 /*
+    version 4.0 - 29/12/2026 (regroupe 3.0b.1 et 3.0b.2)
+        compatible Piwigo 16.5 et 17
+        licence du plugin : GPL version 2 ou ultérieure (fichier LICENSE)
+        Sécurité : certificat HTTPS vérifié pour les API de géolocalisation, comme pour la
+        liste de robots en ligne. Garde dans les fichiers de langue.
+        Piwigo 17 / thème Macadamia : le widget Visiteurs n'apparaissait nulle part, ce
+        thème n'affiche pas les blocs de menu des plugins. Il est ajouté à son menu
+        « Explorer ». Masquer le bloc Visiteurs dans Configuration → Menus le retire
+        toujours. Autres thèmes inchangés.
+
     version 3.0b - 27/11/2026
         regroupement de v3.0a.1 à v3.0a.3
 
@@ -1269,7 +1288,7 @@ function ip_location_register_visitors_block($menu_ref_arr)
 
 function ip_location_apply_visitors_block($menu_ref_arr)
 {
-    global $template, $user;
+    global $template, $user, $page;
     $plugin_conf = ip_location_get_conf();
     if (empty($plugin_conf['visitors_enabled'])) return;
 
@@ -1278,10 +1297,18 @@ function ip_location_apply_visitors_block($menu_ref_arr)
     $block = $menu->get_block('mbIplVisitors');
     if (!$block) return;
 
+    $theme = isset($user['theme']) ? $user['theme'] : '';
+
+    // Macadamia (Piwigo 17) n'affiche pas les blocs de menu des plugins : le lien est
+    // ajouté à son menu « Explorer » par ip_location_inject_visitors_panel().
+    if ($theme === 'macadamia') {
+        $page['ipl_visitors_macadamia'] = true;
+        return;
+    }
+
     $template->assign('IPL_VIS_LBL', l10n('Visiteurs'));
     $template->set_template_dir(IP_LOCATION_PATH . 'template/');
 
-    $theme = isset($user['theme']) ? $user['theme'] : '';
     if (in_array($theme, ['bootstrap_darkroom', 'bootstrapdefault'])) {
         $block->template = 'visitors_bootstrap.tpl';
     } elseif ($theme === 'smartpocket') {
@@ -1301,6 +1328,8 @@ add_event_handler('loc_begin_page_tail', 'ip_location_inject_visitors_panel');
 
 function ip_location_inject_visitors_panel()
 {
+    global $page;
+
     // Pages admin uniquement pour les admins — le panel visiteurs est réservé aux pages publiques
     if (defined('IN_ADMIN') && IN_ADMIN) return;
 
@@ -1455,6 +1484,19 @@ document.addEventListener('click',function(e){
   var n=document.getElementById('ipl-vis-nav-item');
   if(p&&p.style.display!=='none'&&!p.contains(e.target)&&(!n||!n.contains(e.target)))p.style.display='none';
 });
+<?php if (!empty($page['ipl_visitors_macadamia'])) { ?>
+
+// Macadamia : lien ajouté à la liste du menu « Explorer »
+var list=document.querySelector('.sidebar-dropdown-container[data-mobile-menu="explore"] .album-dropdown-list');
+if(list){
+  var li=document.createElement('li');
+  li.innerHTML='<div class="tag-item-row"><a href="#" id="ipl-vis-nav-item" rel="nofollow"></a></div>';
+  var a=li.querySelector('a');
+  a.textContent=<?php echo json_encode($r_visitors, JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+  a.addEventListener('click',function(e){e.preventDefault();iplVisToggle(a);});
+  list.appendChild(li);
+}
+<?php } ?>
 })();
 </script>
 <?php
@@ -1462,10 +1504,9 @@ document.addEventListener('click',function(e){
 
 /**
  * Requête HTTP GET avec cURL (préféré) ou file_get_contents en fallback.
- * Timeout 3s. Retourne le body ou false. $verify_ssl : vérifier le certificat (liste de
- * robots en ligne, v2.7e.3) ; désactivé par défaut pour les API de géolocalisation.
+ * Timeout 3s. Retourne le body ou false. Le certificat HTTPS est toujours vérifié (v3.0b.2).
  */
-function ip_location_http_get($url, $verify_ssl = false)
+function ip_location_http_get($url)
 {
     if (function_exists('curl_init')) {
         $ch = curl_init();
@@ -1476,8 +1517,8 @@ function ip_location_http_get($url, $verify_ssl = false)
             CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS      => 3,
-            CURLOPT_SSL_VERIFYPEER => $verify_ssl,
-            CURLOPT_SSL_VERIFYHOST => $verify_ssl ? 2 : false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_USERAGENT      => 'ip_location-piwigo/1.0',
         ]);
         $response = curl_exec($ch);
@@ -1494,7 +1535,7 @@ function ip_location_http_get($url, $verify_ssl = false)
     // Fallback file_get_contents
     $context = stream_context_create([
         'http' => ['timeout' => 3],
-        'ssl'  => ['verify_peer' => $verify_ssl, 'verify_peer_name' => $verify_ssl],
+        'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
     ]);
     return @file_get_contents($url, false, $context);
 }
@@ -2038,7 +2079,7 @@ function ip_location_conf_merge(array $extra)
  */
 function ip_location_remote_fetch($url, $key)
 {
-    $body = ip_location_http_get($url, true);
+    $body = ip_location_http_get($url);
     if ($body === false || $body === '' || strlen($body) > 262144) {
         return ['error' => 'fetch'];
     }

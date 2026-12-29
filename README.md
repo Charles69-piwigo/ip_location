@@ -142,6 +142,8 @@ bloqué, sur une page d'album ou de photo, et accompagnés d'une autre page de l
 (n'importe laquelle, accueil compris) dans la demi-heure qui précède ou qui suit. Une seule page isolée ne compte pas : c'est le comportement typique
 d'un robot qui passe.
 
+Avec le thème Macadamia de Piwigo 17, il s'ouvre depuis le menu « Explorer », à gauche.
+
 ## Exporter le Journal pour le faire analyser
 
 Dans l'onglet **Journal**, le menu **Exporter** propose deux fichiers, à joindre ensemble :
@@ -153,3 +155,14 @@ Dans l'onglet **Journal**, le menu **Exporter** propose deux fichiers, à joindr
   score, robots, listes en ligne, versions de Piwigo, PHP et du plugin). Sans lui, on voit
   qu'un accès est étiqueté bot mais pas pourquoi il n'a pas été bloqué. Aucune IP : la liste
   blanche n'apparaît que par son nombre d'entrées.
+
+## Version 4.0 (29/12/2026)
+
+- Compatible avec Piwigo 16.5 et 17
+- Thème Macadamia de Piwigo 17 pris en charge (widget Visites dans le menu « Explorer »)
+- Sécurité : certificat HTTPS des services de géolocalisation vérifié
+- Licence GPL version 2 ou ultérieure
+
+## Licence
+
+Copyright (C) 2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
