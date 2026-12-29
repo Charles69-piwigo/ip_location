@@ -166,3 +166,5 @@ Dans l'onglet **Journal**, le menu **Exporter** propose deux fichiers, à joindr
 ## Licence
 
 Copyright (C) 2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
+
+Toute contribution est acceptée sous la licence du plugin (GPL version 2 ou ultérieure).

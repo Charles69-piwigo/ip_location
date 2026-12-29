@@ -167,3 +167,5 @@ In the **Log** tab, the **Export** menu offers two files, meant to be sent toget
 ## License
 
 Copyright (C) 2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.
+
+Any contribution is accepted under the plugin's license (GPL version 2 or later).
